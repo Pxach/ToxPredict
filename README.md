@@ -8,7 +8,7 @@ ToxPredict is a decision support tool. It does not replace clinical examination 
 
 ## What it does
 
-A physician signs in and enters what is usually known at the bedside: the first one to three symptoms in the order they appeared, the patient's age, sex and region, and, when they are known, the route of exposure and the circumstance of the poisoning.
+A physician signs in and enters what is usually known at the bedside: the first one to three symptoms in order of appearance, the patient's age, sex and region, and, if known, the route of exposure and the circumstance of the poisoning.
 
 The app then shows:
 
@@ -21,14 +21,14 @@ The interface is available in French and English and can be added to a phone's h
 
 ## Tech stack
 
-| Part | Tool | Why we chose it |
+| Part | Tool | Reason for the choice |
 |---|---|---|
-| Language | Python | The whole modelling pipeline is in Python, so the app reuses the training code and always builds features exactly as they were built in training |
+| Language | Python | The whole modelling pipeline is in Python, so the app reuses the training code and always builds features exactly as in training |
 | Web framework | FastAPI, run by Uvicorn | Validates every request automatically and lets each route declare its security requirements, without the weight of a full framework like Django |
 | Input validation | Pydantic | Strict schemas: unknown fields, unknown symptom codes and out-of-range values are rejected before reaching the model |
 | Database | SQLite | Only stores accounts, sessions and an audit log, so a single file with no database server to install or maintain is enough |
 | Passwords | Argon2id | The current recommended password hashing algorithm, designed to make cracking stolen hashes slow and expensive |
-| Model | LightGBM | The best performing model in our experiments; saved as plain text files rather than pickles, so loading a model cannot run code |
+| Model | LightGBM | The best performing model in the thesis experiments; saved as plain text files rather than pickles, so loading a model cannot run code |
 | Explanations | SHAP values computed by LightGBM | Exact and fast, with no extra library needed |
 | Front end | Plain HTML, CSS and JavaScript | Only a few screens, so no framework or build step is needed, and nothing is loaded from other websites |
 
@@ -36,7 +36,7 @@ Sign-in is protected by account lockout, rate limiting, secure session cookies a
 
 ## The model
 
-Two LightGBM models are trained on the details the form collects: one predicts the poisoning category and the other the substance. The season is filled in automatically from the current date. Because route and circumstance are optional, they were hidden in a random 25% of the training cases, so the models also learned to predict well when they are unknown.
+Two LightGBM models are trained on the details the form collects: one predicts the poisoning category and the other the substance. The season is filled in automatically from the current date. Because route and circumstance are optional, both were hidden in a random 25% of the training cases, so the models also learned to predict well when these details are missing.
 
 These are the results on 20% of the cases, held out for testing:
 
@@ -51,7 +51,7 @@ These are the results on 20% of the cases, held out for testing:
 
 ## Trying it locally
 
-You need Python 3.10 or newer.
+Requires Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/Pxach/ToxPredict.git
@@ -71,6 +71,6 @@ Start the app:
 python run.py --dev
 ```
 
-Then open http://localhost:8000, sign in as `dr.example` with the temporary password, and choose your own password when asked.
+Then open http://localhost:8000, sign in as `dr.example` with the temporary password, and choose a new password when asked.
 
-To try it on your phone, connect it to the same Wi-Fi network, start the app with `python run.py --dev --host 0.0.0.0` and open `http://<your-computer's-IP>:8000` on the phone. Development mode is meant for testing only, so use it on a network you trust.
+To try the app on a phone, connect the phone to the same Wi-Fi network as the computer, start the app with `python run.py --dev --host 0.0.0.0` and open `http://<computer's-IP>:8000` in the phone's browser.
