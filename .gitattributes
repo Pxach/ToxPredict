@@ -1,0 +1,2 @@
+# Model files are checksum-verified at startup: never convert their line endings
+model/*.txt -text

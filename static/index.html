@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light only">
+  <meta name="theme-color" content="#2e6b45">
+  <meta name="referrer" content="no-referrer">
+  <title>ToxPredict</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v2h-1v5.2l5.6 9.4A2.2 2.2 0 0 1 17.7 22H6.3a2.2 2.2 0 0 1-1.9-3.4L10 9.2V4H9z" fill="currentColor"/></svg>
+      <span>ToxPredict</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="lang-toggle" class="ghost small" aria-label="Changer de langue / Switch language">EN</button>
+      <button type="button" id="logout" class="ghost small" hidden data-i18n="logout">Déconnexion</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="loading" class="center-note" data-i18n="loading">Chargement…</div>
+
+    <!-- ===================== login ===================== -->
+    <section id="view-login" class="view narrow" hidden>
+      <h1 data-i18n="login_title">Connexion</h1>
+      <p class="muted" data-i18n="login_sub">Accès réservé aux médecins autorisés.</p>
+      <form id="login-form" class="card stack" novalidate>
+        <label class="field">
+          <span data-i18n="username">Identifiant</span>
+          <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64">
+        </label>
+        <label class="field">
+          <span data-i18n="password">Mot de passe</span>
+          <input name="password" type="password" autocomplete="current-password" required maxlength="256">
+        </label>
+        <p class="error" role="alert" id="login-error" hidden></p>
+        <button type="submit" class="primary" data-i18n="sign_in">Se connecter</button>
+      </form>
+    </section>
+
+    <!-- ===================== change password ===================== -->
+    <section id="view-password" class="view narrow" hidden>
+      <h1 data-i18n="pw_title">Choisir un mot de passe</h1>
+      <p class="muted" data-i18n="pw_sub">Remplacez le mot de passe temporaire avant de continuer.</p>
+      <form id="password-form" class="card stack" novalidate>
+        <label class="field">
+          <span data-i18n="pw_current">Mot de passe actuel</span>
+          <input name="current_password" type="password" autocomplete="current-password" required maxlength="256">
+        </label>
+        <label class="field">
+          <span data-i18n="pw_new">Nouveau mot de passe</span>
+          <input name="new_password" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
+          <small class="muted" data-i18n="pw_rules">Au moins 12 caractères. Une phrase de passe est idéale.</small>
+        </label>
+        <label class="field">
+          <span data-i18n="pw_confirm">Confirmer</span>
+          <input name="confirm" type="password" autocomplete="new-password" required maxlength="128">
+        </label>
+        <p class="error" role="alert" id="password-error" hidden></p>
+        <button type="submit" class="primary" data-i18n="pw_save">Enregistrer</button>
+      </form>
+    </section>
+
+    <!-- ===================== patient form ===================== -->
+    <section id="view-form" class="view" hidden>
+      <div class="view-head">
+        <h1 data-i18n="form_title">Nouveau patient</h1>
+        <p class="muted" id="hello"></p>
+      </div>
+
+      <form id="patient-form" class="stack" novalidate>
+        <fieldset class="card">
+          <legend><span data-i18n="symptoms">Symptômes</span> <span class="count" id="sym-count"></span></legend>
+          <p class="hint" data-i18n="symptoms_hint">Dans l'ordre d'apparition. Le premier compte comme symptôme initial.</p>
+
+          <ol id="sym-selected" class="sym-selected" aria-live="polite"></ol>
+
+          <div class="combo" id="sym-combo">
+            <input id="sym-search" type="search" autocomplete="off" spellcheck="false"
+                   role="combobox" aria-expanded="false" aria-controls="sym-list" aria-autocomplete="list"
+                   data-i18n-placeholder="symptom_search" placeholder="Rechercher un symptôme…">
+            <ul id="sym-list" class="combo-list" role="listbox" hidden></ul>
+          </div>
+
+          <p class="sublabel" data-i18n="frequent">Fréquents</p>
+          <div id="sym-quick" class="chips"></div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend data-i18n="patient">Patient</legend>
+
+          <div class="field">
+            <span id="age-label" data-i18n="age">Âge</span>
+            <div class="row">
+              <input id="age" type="number" inputmode="decimal" min="0" max="120" step="any" aria-labelledby="age-label">
+              <div class="seg" role="radiogroup" aria-label="unit" id="age-unit">
+                <button type="button" role="radio" aria-checked="true" data-value="years" data-i18n="years">ans</button>
+                <button type="button" role="radio" aria-checked="false" data-value="months" data-i18n="months">mois</button>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="age-unknown"> <span data-i18n="unknown">Inconnu</span></label>
+            <p class="error" id="age-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <span id="sex-label" data-i18n="sex">Sexe</span>
+            <div class="seg wide" role="radiogroup" aria-labelledby="sex-label" id="sex"></div>
+          </div>
+
+          <div class="field">
+            <label for="city" data-i18n="city">Ville</label>
+            <input id="city" list="city-list" autocomplete="off" data-i18n-placeholder="city_ph" placeholder="ex. Fès, Agadir…">
+            <datalist id="city-list"></datalist>
+            <label for="region" class="sublabel" data-i18n="region">Région</label>
+            <select id="region"></select>
+          </div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend><span data-i18n="exposure">Exposition</span> <span class="tag" data-i18n="optional">facultatif</span></legend>
+          <p class="hint" data-i18n="exposure_hint">Renseigner ces deux champs améliore nettement la précision.</p>
+          <div class="field">
+            <span id="route-label" data-i18n="route">Voie d'exposition</span>
+            <div class="seg wide wrap" role="radiogroup" aria-labelledby="route-label" id="route"></div>
+          </div>
+          <div class="field">
+            <label for="circumstance" data-i18n="circumstance">Circonstance</label>
+            <select id="circumstance"></select>
+          </div>
+        </fieldset>
+
+        <p class="error" role="alert" id="form-error" hidden></p>
+        <div class="sticky-actions">
+          <button type="submit" class="primary big" id="predict-btn" data-i18n="predict">Analyser</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================== results ===================== -->
+    <section id="view-results" class="view" hidden>
+      <div class="view-head">
+        <h1 data-i18n="results_title">Résultat</h1>
+        <div id="summary" class="chips summary"></div>
+      </div>
+
+      <div class="notice" role="note">
+        <strong data-i18n="disclaimer_title">Aide à la décision uniquement.</strong>
+        <span data-i18n="disclaimer">Ne remplace pas l'examen clinique, l'anamnèse ni l'avis du Centre Anti-Poison.</span>
+      </div>
+      <div id="notes" class="stack-sm"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="category">Catégorie probable</h2>
+          <span id="confidence" class="badge"></span>
+        </div>
+        <p class="hint" id="cat-hint"></p>
+        <ul id="cat-list" class="result-list"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="substances">Substances candidates</h2>
+          <span id="sub-confidence" class="badge"></span>
+        </div>
+        <p class="hint" id="sub-hint"></p>
+        <ul id="sub-list" class="result-list"></ul>
+      </div>
+
+      <div class="card" id="explain-card">
+        <div class="card-head">
+          <h2 data-i18n="why">Pourquoi ?</h2>
+        </div>
+        <p class="hint" data-i18n="why_hint">Touchez une catégorie ou une substance pour voir ce qui l'explique.</p>
+        <p id="explain-for" class="explain-for"></p>
+        <p id="explain-text" class="explain-text"></p>
+        <div class="legend-row" aria-hidden="true">
+          <span class="lg lg-neg" data-i18n="against">contre</span>
+          <span class="lg lg-pos" data-i18n="for">pour</span>
+        </div>
+        <ul id="factor-list" class="factor-list" aria-live="polite"></ul>
+        <p class="error" id="explain-error" hidden></p>
+      </div>
+
+      <details class="card model-info">
+        <summary data-i18n="about_model">À propos du modèle</summary>
+        <div id="model-info"></div>
+      </details>
+
+      <div class="sticky-actions two">
+        <button type="button" class="secondary big" id="edit-btn" data-i18n="edit">Modifier</button>
+        <button type="button" class="primary big" id="new-btn" data-i18n="new_patient">Nouveau patient</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot muted" data-i18n="footer">Données : Centre Anti-Poison et de Pharmacovigilance du Maroc, 1981–2014. Aucune donnée patient n'est enregistrée.</footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "ToxPredict",
+  "short_name": "ToxPredict",
+  "description": "Aide à l'identification de l'agent toxique à partir des premiers signes cliniques",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#2e6b45",
+  "icons": [
+    { "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

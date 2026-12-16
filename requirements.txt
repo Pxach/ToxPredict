@@ -1,0 +1,12 @@
+# Web app runtime
+fastapi==0.104.1
+uvicorn==0.24.0.post1
+pydantic>=2.5,<3
+argon2-cffi==23.1.0
+lightgbm==4.5.0          # 4.7 crashes on some Windows setups (DLL conflict); 4.5.0 is known good
+numpy>=1.26,<2
+pandas>=2.1,<3
+tzdata                   # time-zone data on Windows (season is computed in Africa/Casablanca time)
+
+# Only needed to retrain the model (train_app_model.py)
+scikit-learn==1.4.2
